@@ -8,6 +8,7 @@
     "start": "ng serve",
     "build": "ng build",
     "build:android": "ng build --configuration production",
+    "build:hosting": "ng build --configuration production --base-href /app/",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint"
