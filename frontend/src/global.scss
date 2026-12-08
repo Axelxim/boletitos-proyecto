@@ -52,6 +52,16 @@ app-root .topbar ~ ion-router-outlet ion-content {
 }
 
 @media (max-width: 640px) {
+  /* Android 15+ dibuja la app detrás de la barra de estado. Estas reglas
+     globales solo se activan dentro de Capacitor. */
+  :root.boletitos-native app-root .topbar {
+    padding-top: calc(10px + max(24px, env(safe-area-inset-top)));
+  }
+
+  :root.boletitos-native app-root .mobile-menu {
+    top: calc(58px + max(24px, env(safe-area-inset-top)));
+  }
+
   app-root .topbar ~ ion-router-outlet ion-content {
     --padding-bottom: calc(70px + env(safe-area-inset-bottom));
   }
