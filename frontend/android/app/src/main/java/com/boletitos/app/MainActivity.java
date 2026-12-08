@@ -1,4 +1,4 @@
-package io.ionic.starter;
+package com.boletitos.app;
 
 import com.getcapacitor.BridgeActivity;
 

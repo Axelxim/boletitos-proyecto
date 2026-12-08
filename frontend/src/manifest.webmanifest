@@ -15,9 +15,9 @@
       "purpose": "any maskable"
     },
     {
-      "src": "assets/icon/favicon.png",
-      "sizes": "64x64",
-      "type": "image/png",
+      "src": "assets/icon/boletitos-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
