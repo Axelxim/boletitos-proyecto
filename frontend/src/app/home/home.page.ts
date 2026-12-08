@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonContent, IonSpinner, IonText } from '@ionic/angular/standalone';
 import { catchError, map, of, switchMap } from 'rxjs';
 
@@ -20,6 +20,7 @@ export class HomePage implements OnInit {
   private readonly categoriasService = inject(CategoriasService);
   private readonly ordenesService = inject(OrdenesService);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
@@ -61,6 +62,11 @@ export class HomePage implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.authService.isAdmin()) {
+      void this.router.navigate(['/admin/dashboard']);
+      return;
+    }
+
     if (this.isAuthenticated()) {
       this.loadingResumen.set(true);
       this.ordenesService.obtenerMisBoletosAutenticado().pipe(catchError(() => of([]))).subscribe((ordenes) => {

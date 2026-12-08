@@ -47,7 +47,11 @@
   }
 
     <nav class="mobile-bottom-nav" aria-label="Navegación principal">
+    @if (isAdmin()) {
+      <a routerLink="/admin/dashboard" routerLinkActive="active"><span>▣</span>Panel</a>
+    } @else {
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>⌂</span>Inicio</a>
+    }
       <a routerLink="/eventos" routerLinkActive="active"><span>◉</span>Eventos</a>
       <a routerLink="/mis-boletos" routerLinkActive="active"><span>▣</span>Boletos</a>
       @if (isAuthenticated()) {
