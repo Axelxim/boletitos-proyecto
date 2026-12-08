@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Capacitor } from '@capacitor/core';
 import { filter, map, startWith } from 'rxjs';
 
 import { AuthService } from './core/services/auth.service';
@@ -38,6 +39,12 @@ export class AppComponent {
 
     return `${usuario.nombre ?? ''} ${usuario.apellido ?? ''}`.trim() || usuario.correo;
   });
+
+  constructor() {
+    if (Capacitor.isNativePlatform()) {
+      document.documentElement.classList.add('boletitos-native');
+    }
+  }
 
   protected cerrarSesion(): void {
     this.mobileMenuOpen.set(false);

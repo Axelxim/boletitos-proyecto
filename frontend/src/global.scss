@@ -55,6 +55,10 @@ app-root .topbar ~ ion-router-outlet ion-content {
   app-root .topbar ~ ion-router-outlet ion-content {
     --padding-bottom: calc(70px + env(safe-area-inset-bottom));
   }
+
+  :root.boletitos-native app-root .topbar ~ ion-router-outlet ion-content {
+    --padding-top: calc(64px + max(24px, env(safe-area-inset-top)));
+  }
 }
 
 app-mis-boletos .field { min-width: 0; }

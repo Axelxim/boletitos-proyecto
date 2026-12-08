@@ -139,6 +139,18 @@
   .mobile-bottom-nav a.active { color: #f4d06f; font-weight: 700; }
 }
 
+/* Android 15+ dibuja la app detrás de la barra de estado. Esta reserva solo
+   aplica al contenedor nativo; la web conserva el encabezado compacto. */
+@media (max-width: 640px) {
+  :root.boletitos-native .topbar {
+    padding-top: calc(10px + max(24px, env(safe-area-inset-top)));
+  }
+
+  :root.boletitos-native .mobile-menu {
+    top: calc(58px + max(24px, env(safe-area-inset-top)));
+  }
+}
+
 @media (max-width: 1100px) {
   .topbar { padding-inline: 16px; }
   .nav-links { gap: 6px; }
