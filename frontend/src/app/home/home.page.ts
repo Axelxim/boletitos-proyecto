@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonContent, IonSpinner, IonText } from '@ionic/angular/standalone';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, finalize, map, of, switchMap, timeout } from 'rxjs';
 
 import { CategoriaPublica, CategoriasService } from '../public/services/categorias.service';
 import { EventoListado, EventosService } from '../public/services/eventos.service';
@@ -75,31 +75,32 @@ export class HomePage implements OnInit {
       });
     }
 
-    this.eventosService.obtenerEventosDestacados().pipe(
-      catchError(() => of([])),
-      switchMap((destacados) => this.eventosService.obtenerEventos().pipe(
-        map((eventos) => ({ destacados, eventos }))
-      ))
+    this.eventosService.obtenerCatalogoPublico().pipe(
+      timeout(12_000),
+      switchMap(({ eventos }) => this.eventosService.obtenerEventosDestacados().pipe(
+        timeout(8_000),
+        map((destacados) => ({ destacados, eventos })),
+        catchError(() => of({ destacados: eventos, eventos }))
+      )),
+      finalize(() => this.loading.set(false))
     ).subscribe({
-      next: ({ destacados, eventos }: { destacados: EventoListado[]; eventos: EventoListado[] }) => {
+      next: ({ destacados, eventos }) => {
         this.eventos.set(eventos);
         this.featuredEvents.set(destacados.length > 0 ? destacados : eventos);
         this.currentFeaturedIndex.set(0);
-        this.loading.set(false);
       },
       error: () => {
         this.errorMessage.set('No fue posible cargar los eventos destacados.');
-        this.loading.set(false);
       },
     });
 
-    this.categoriasService.obtenerCategorias().subscribe({
+    this.categoriasService.obtenerCategorias().pipe(
+      timeout(8_000),
+      catchError(() => of([]))
+    ).subscribe({
       next: (categorias) => {
         this.categorias.set(categorias.slice(0, 6));
-      },
-      error: () => {
-        this.categorias.set([]);
-      },
+      }
     });
   }
 
