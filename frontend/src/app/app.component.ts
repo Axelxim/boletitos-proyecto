@@ -1,8 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import { filter, map, startWith } from 'rxjs';
 
 import { AuthService } from './core/services/auth.service';
@@ -13,9 +14,10 @@ import { AuthService } from './core/services/auth.service';
   styleUrl: 'app.component.scss',
   imports: [IonApp, IonRouterOutlet, RouterLink, RouterLinkActive],
 })
-export class AppComponent {
+export class AppComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  private nativeBackButtonListener: PluginListenerHandle | null = null;
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -43,7 +45,12 @@ export class AppComponent {
   constructor() {
     if (Capacitor.isNativePlatform()) {
       document.documentElement.classList.add('boletitos-native');
+      void this.configureNativeBackButton();
     }
+  }
+
+  public ngOnDestroy(): void {
+    void this.nativeBackButtonListener?.remove();
   }
 
   protected cerrarSesion(): void {
@@ -58,5 +65,29 @@ export class AppComponent {
 
   protected closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
+  }
+
+  private async configureNativeBackButton(): Promise<void> {
+    this.nativeBackButtonListener = await App.addListener('backButton', ({ canGoBack }) => {
+      if (this.mobileMenuOpen()) {
+        this.closeMobileMenu();
+        return;
+      }
+
+      const currentUrl = this.router.url;
+
+      if (currentUrl.startsWith('/admin')) {
+        const destination = currentUrl === '/admin/dashboard' ? '/home' : '/admin/dashboard';
+        void this.router.navigate([destination]);
+        return;
+      }
+
+      if (canGoBack) {
+        window.history.back();
+        return;
+      }
+
+      void this.router.navigate(['/home']);
+    });
   }
 }

@@ -62,6 +62,10 @@ app-root .topbar ~ ion-router-outlet ion-content {
     top: calc(58px + max(24px, env(safe-area-inset-top)));
   }
 
+  :root.boletitos-native app-admin-layout .admin-topbar {
+    padding-top: calc(18px + max(24px, env(safe-area-inset-top)));
+  }
+
   app-root .topbar ~ ion-router-outlet ion-content {
     --padding-bottom: calc(70px + env(safe-area-inset-bottom));
   }
