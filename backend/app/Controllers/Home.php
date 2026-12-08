@@ -6,6 +6,8 @@ class Home extends BaseController
 {
     public function index()
     {
-        return redirect()->to('/app/');
+        return $this->response
+            ->setStatusCode(302)
+            ->setHeader('Location', 'https://loyal-blue-coyote-63.hostingersite.com/app/');
     }
 }
