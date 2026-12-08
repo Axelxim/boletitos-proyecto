@@ -1,0 +1,10 @@
+RewriteEngine On
+RewriteBase /app/
+
+# Sirve directamente los recursos publicados (JS, CSS, manifest y service worker).
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Las rutas internas de Angular se resuelven desde la SPA.
+RewriteRule ^ index.html [L]
