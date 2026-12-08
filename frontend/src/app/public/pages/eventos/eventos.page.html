@@ -4,7 +4,15 @@
       <p class="eyebrow">Cartelera</p>
       <h1>Encuentra tu proximo evento</h1>
       <p>Consulta los eventos publicados, filtra por categoria y elige el que quieres comprar.</p>
+      <button type="button" class="catalog-refresh" [disabled]="loading()" (click)="actualizarCatalogo()">Actualizar</button>
     </div>
+
+    @if (showingCachedCatalog()) {
+      <div class="catalog-offline" role="status">
+        <strong>Sin conexión. Mostrando el catálogo guardado</strong>
+        @if (cacheUpdatedAt()) { <span>Actualizado: {{ cacheUpdatedAt() | date:'dd MMM y · h:mm a':'':'es-MX' }}</span> }
+      </div>
+    }
 
     <div class="eventos-discovery">
       <div class="search-box">
@@ -64,8 +72,11 @@
                   [alt]="'Portada de ' + evento.titulo"
                   class="event-card__image">
               } @else {
-                <div class="event-card__placeholder">
-                  <img src="assets/img/Boletitoslogo.png" alt="Boletitos" class="event-card__placeholder-logo">
+                <div class="event-card__placeholder event-card__poster">
+                  <span class="event-card__poster-kicker">{{ evento.categoria?.nombre || 'Próximamente' }}</span>
+                  <strong>{{ evento.titulo }}</strong>
+                  <span class="event-card__poster-date">{{ evento.fecha_inicio | date:'dd MMM' }}</span>
+                  <span class="event-card__poster-place">{{ evento.lugar }}</span>
                 </div>
               }
             </div>

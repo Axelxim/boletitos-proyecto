@@ -185,7 +185,7 @@ class CorreoVerificacionService
             ];
         }
 
-        $frontendUrl = rtrim((string) env('app.frontendURL', 'https://mediumblue-worm-371886.hostingersite.com'), '/');
+        $frontendUrl = rtrim((string) env('app.frontendURL', 'https://loyal-blue-coyote-63.hostingersite.com'), '/');
         $verificationUrl = $frontendUrl . '/verificar-correo?token=' . urlencode($tokenPlano);
 
         $email->clear(true);

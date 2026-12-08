@@ -50,7 +50,7 @@ class BoletitosInitialSeeder extends Seeder
             'sistema_descripcion' => ['Compra boletos para tus eventos favoritos', 'textarea', 'Descripcion institucional.'],
             'correo_contacto' => ['', 'email', 'Correo publico de contacto.'],
             'telefono_contacto' => ['', 'text', 'Telefono publico de contacto.'],
-            'url_publica' => ['https://mediumblue-worm-371886.hostingersite.com', 'url', 'Dominio publico del sistema.'],
+            'url_publica' => ['https://loyal-blue-coyote-63.hostingersite.com', 'url', 'Dominio publico del sistema.'],
             'zona_horaria' => ['America/Mexico_City', 'text', 'Zona horaria operativa.'],
             'moneda' => ['MXN', 'text', 'Moneda principal.'],
             'logo_principal' => ['', 'url', 'Ruta o URL del logo principal.'],

@@ -63,17 +63,6 @@
                 Cerrar sesion y continuar como invitado
               </button>
             </div>
-          } @else if (mode() === 'choose') {
-            <div class="guest-choice">
-              <p class="eyebrow">Tu cuenta</p>
-              <h2>Antes de continuar</h2>
-              <p>Puedes iniciar sesion para guardar tus boletos automaticamente en tu cuenta, o continuar como invitado.</p>
-              <div class="guest-choice__actions">
-                <ion-button class="checkout-button" expand="block" (click)="irALogin()">Iniciar sesion</ion-button>
-                <ion-button class="checkout-button checkout-button--ghost" expand="block" fill="outline" (click)="irARegistro()">Crear cuenta</ion-button>
-                <ion-button class="checkout-button checkout-button--ghost" expand="block" fill="outline" (click)="elegirInvitado()">Continuar como invitado</ion-button>
-              </div>
-            </div>
           }
 
           @if (mode() !== 'choose') {
@@ -138,6 +127,26 @@
           }
         </section>
       </div>
+
+      <ion-modal
+        [isOpen]="accessModalOpen()"
+        [backdropDismiss]="false"
+        [canDismiss]="false"
+        class="access-modal"
+      >
+        <ng-template>
+          <section class="access-modal__content" aria-labelledby="access-modal-title">
+            <p class="eyebrow">Tu cuenta</p>
+            <h2 id="access-modal-title">¿Cómo quieres continuar?</h2>
+            <p>Inicia sesión para asociar los boletos a tu cuenta, crea una cuenta nueva o continúa como invitado.</p>
+            <div class="access-modal__actions">
+              <ion-button class="checkout-button" expand="block" (click)="irALogin()">Iniciar sesión</ion-button>
+              <ion-button class="checkout-button checkout-button--ghost" expand="block" fill="outline" (click)="irARegistro()">Crear cuenta</ion-button>
+              <ion-button class="checkout-button checkout-button--ghost" expand="block" fill="outline" (click)="elegirInvitado()">Continuar como invitado</ion-button>
+            </div>
+          </section>
+        </ng-template>
+      </ion-modal>
     }
   </section>
 </ion-content>

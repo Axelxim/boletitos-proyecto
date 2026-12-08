@@ -1,8 +1,9 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { IonButton, IonContent, IonSpinner, IonText } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonModal, IonSpinner, IonText } from '@ionic/angular/standalone';
 import { catchError, forkJoin, of, switchMap } from 'rxjs';
 
 import { AuthService } from '../../../core/services/auth.service';
@@ -21,6 +22,7 @@ type CheckoutMode = 'choose' | 'guest' | 'authenticated';
     FormsModule,
     IonButton,
     IonContent,
+    IonModal,
     IonSpinner,
     IonText,
   ],
@@ -40,6 +42,7 @@ export class CheckoutPage implements OnInit {
   protected readonly selection = signal<CheckoutSelection | null>(null);
   protected readonly ordenCreada = signal<OrdenCreada | null>(null);
   protected readonly mode = signal<CheckoutMode>('choose');
+  protected readonly accessModalOpen = signal(false);
   protected readonly authenticatedUser = this.authService.usuario;
   protected readonly form = signal({
     nombre_comprador: '',
@@ -64,6 +67,25 @@ export class CheckoutPage implements OnInit {
       && !this.ordenCreada();
   });
 
+  constructor() {
+    // La página puede conservarse al volver desde /login. Reacciona a la
+    // sesión nueva para actualizar de inmediato el checkout y sus datos.
+    effect(() => {
+      const usuario = this.authService.usuario();
+
+      if (usuario) {
+        this.mode.set('authenticated');
+        this.accessModalOpen.set(false);
+        this.precargarUsuarioAutenticado();
+        return;
+      }
+
+      if (this.mode() === 'authenticated') {
+        this.mode.set('choose');
+      }
+    });
+  }
+
   ngOnInit(): void {
     const selection = this.checkoutService.getSelection();
 
@@ -84,6 +106,7 @@ export class CheckoutPage implements OnInit {
     }
 
     this.mode.set('choose');
+    this.accessModalOpen.set(true);
   }
 
   protected updateField(field: 'nombre_comprador' | 'correo_comprador' | 'telefono_comprador', event: Event): void {
@@ -105,6 +128,7 @@ export class CheckoutPage implements OnInit {
 
   protected elegirInvitado(): void {
     this.mode.set('guest');
+    this.accessModalOpen.set(false);
     this.errorMessage.set(null);
   }
 
@@ -170,8 +194,8 @@ export class CheckoutPage implements OnInit {
           switchMap(() => of({ orden }))
         );
       }),
-      catchError(() => {
-        this.errorMessage.set('No fue posible confirmar la compra. Verifica los datos e intenta nuevamente.');
+      catchError((error) => {
+        this.errorMessage.set(this.resolvePurchaseError(error));
         this.submitting.set(false);
         return of(null);
       })
@@ -196,6 +220,24 @@ export class CheckoutPage implements OnInit {
     }
 
     void this.router.navigate(['/eventos']);
+  }
+
+  private resolvePurchaseError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const errors = error.error?.errors;
+      if (errors && typeof errors === 'object') {
+        const message = Object.values(errors as Record<string, unknown>).find((value) => typeof value === 'string');
+        if (typeof message === 'string') {
+          return message;
+        }
+      }
+
+      if (typeof error.error?.message === 'string') {
+        return error.error.message;
+      }
+    }
+
+    return 'No fue posible confirmar la compra. Intenta nuevamente.';
   }
 
   protected irAPagoSimulado(): void {

@@ -87,7 +87,6 @@
 
                   <div class="ticket-card__meta">
                     <span>Disponibles: {{ tipo.cantidad_disponible }}</span>
-                    <span>Max por compra: {{ maximoSeleccionable(tipo) }}</span>
                   </div>
 
                   <label class="ticket-card__quantity">
@@ -109,7 +108,6 @@
                       <button
                         type="button"
                         class="quantity-stepper__button"
-                        [disabled]="cantidades()[tipo.id] >= maximoSeleccionable(tipo)"
                         (click)="cambiarCantidad(tipo.id, 1, maximoSeleccionable(tipo))">
                         +
                       </button>
@@ -118,6 +116,10 @@
                 </article>
               }
             </div>
+
+            @if (stockMessage()) {
+              <ion-text color="warning"><p class="stock-warning">{{ stockMessage() }}</p></ion-text>
+            }
 
             <div class="purchase-box">
               <div>

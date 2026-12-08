@@ -6,6 +6,8 @@ import { catchError, map, of, switchMap } from 'rxjs';
 
 import { CategoriaPublica, CategoriasService } from '../public/services/categorias.service';
 import { EventoListado, EventosService } from '../public/services/eventos.service';
+import { OrdenConsulta, OrdenesService } from '../public/services/ordenes.service';
+import { AuthService } from '../core/services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -16,6 +18,8 @@ import { EventoListado, EventosService } from '../public/services/eventos.servic
 export class HomePage implements OnInit {
   private readonly eventosService = inject(EventosService);
   private readonly categoriasService = inject(CategoriasService);
+  private readonly ordenesService = inject(OrdenesService);
+  private readonly authService = inject(AuthService);
 
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
@@ -23,7 +27,22 @@ export class HomePage implements OnInit {
   protected readonly eventos = signal<EventoListado[]>([]);
   protected readonly categorias = signal<CategoriaPublica[]>([]);
   protected readonly currentFeaturedIndex = signal(0);
-  protected readonly featuredCarouselEvents = computed(() => this.featuredEvents().slice(0, 5));
+  protected readonly loadingResumen = signal(false);
+  protected readonly ordenesUsuario = signal<OrdenConsulta[]>([]);
+  protected readonly isAuthenticated = this.authService.autenticado;
+  protected readonly userName = computed(() => this.authService.usuario()?.nombre || 'bienvenido');
+  protected readonly nextOrder = computed(() => {
+    const now = Date.now();
+    const sorted = [...this.ordenesUsuario()].sort((a, b) => {
+      const first = a.evento?.fecha_inicio ? new Date(a.evento.fecha_inicio).getTime() : Number.MAX_SAFE_INTEGER;
+      const second = b.evento?.fecha_inicio ? new Date(b.evento.fecha_inicio).getTime() : Number.MAX_SAFE_INTEGER;
+      return first - second;
+    });
+    return sorted.find((orden) => !orden.evento?.fecha_inicio || new Date(orden.evento.fecha_inicio).getTime() >= now) ?? sorted[0] ?? null;
+  });
+  // Reservamos eventos para la sección inferior para que la portada no deje
+  // vacía la cartelera cuando hay pocos destacados disponibles.
+  protected readonly featuredCarouselEvents = computed(() => this.featuredEvents().slice(0, 3));
   protected readonly currentFeaturedEvent = computed(() => {
     const events = this.featuredCarouselEvents();
 
@@ -42,6 +61,14 @@ export class HomePage implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.isAuthenticated()) {
+      this.loadingResumen.set(true);
+      this.ordenesService.obtenerMisBoletosAutenticado().pipe(catchError(() => of([]))).subscribe((ordenes) => {
+        this.ordenesUsuario.set(ordenes);
+        this.loadingResumen.set(false);
+      });
+    }
+
     this.eventosService.obtenerEventosDestacados().pipe(
       catchError(() => of([])),
       switchMap((destacados) => this.eventosService.obtenerEventos().pipe(

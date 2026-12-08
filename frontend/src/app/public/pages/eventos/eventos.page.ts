@@ -41,6 +41,8 @@ export class EventosPage implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly cacheUpdatedAt = signal<string | null>(null);
+  protected readonly showingCachedCatalog = signal(false);
   protected readonly eventos = signal<EventoListado[]>([]);
   protected readonly categorias = signal<CategoriaPublica[]>([]);
   protected readonly searchTerm = signal('');
@@ -61,14 +63,43 @@ export class EventosPage implements OnInit {
   );
 
   ngOnInit(): void {
-    this.eventosService.obtenerEventos().pipe(
+    this.cargarCatalogo();
+
+    this.categoriasService.obtenerCategorias().subscribe({
+      next: (categorias) => {
+        this.categorias.set(categorias);
+      },
+      error: () => {
+        this.categorias.set([]);
+      },
+    });
+  }
+
+  protected actualizarCatalogo(): void {
+    this.cargarCatalogo();
+  }
+
+  private cargarCatalogo(): void {
+    this.loading.set(true);
+    this.errorMessage.set(null);
+
+    this.eventosService.obtenerCatalogoPublico().pipe(
       switchMap((eventos) => {
-        if (eventos.length === 0) {
+        this.cacheUpdatedAt.set(eventos.actualizadoEn);
+        this.showingCachedCatalog.set(eventos.desdeCache);
+
+        if (eventos.desdeCache && !eventos.actualizadoEn) {
+          this.showingCachedCatalog.set(false);
+          this.errorMessage.set('Conéctate a internet para descargar el catálogo por primera vez.');
+          return of([] as EventoListado[]);
+        }
+
+        if (eventos.eventos.length === 0) {
           return of([] as EventoListado[]);
         }
 
         return forkJoin(
-          eventos.map((evento) => {
+          eventos.eventos.map((evento) => {
             if ((evento.imagenes?.length ?? 0) > 0) {
               return of(evento);
             }
@@ -86,17 +117,10 @@ export class EventosPage implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.errorMessage.set('No fue posible cargar los eventos disponibles.');
+        this.showingCachedCatalog.set(false);
+        this.cacheUpdatedAt.set(null);
+        this.errorMessage.set('Conéctate a internet para descargar el catálogo por primera vez.');
         this.loading.set(false);
-      },
-    });
-
-    this.categoriasService.obtenerCategorias().subscribe({
-      next: (categorias) => {
-        this.categorias.set(categorias);
-      },
-      error: () => {
-        this.categorias.set([]);
       },
     });
   }

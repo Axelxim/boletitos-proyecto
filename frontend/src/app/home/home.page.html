@@ -1,4 +1,29 @@
 <ion-content [fullscreen]="true">
+  @if (isAuthenticated()) {
+    <section class="member-home">
+      <p class="eyebrow">Tu inicio</p>
+      <h1>Hola, {{ userName() }}</h1>
+      <p class="member-home__intro">Aquí tienes lo más importante de tus próximos accesos.</p>
+      @if (loadingResumen()) {
+        <div class="member-home__state"><ion-spinner name="crescent"></ion-spinner><span>Buscando tu próximo evento...</span></div>
+      } @else if (nextOrder(); as orden) {
+        <article class="next-event-card">
+          <p class="eyebrow">Próximo evento</p>
+          <h2>{{ orden.evento?.titulo || 'Evento por confirmar' }}</h2>
+          @if (orden.evento?.fecha_inicio) { <p class="next-event-card__date">{{ orden.evento?.fecha_inicio | date:'fullDate' }}</p> }
+          <p class="next-event-card__place">{{ orden.evento?.sede?.nombre || orden.evento?.lugar || 'Lugar por confirmar' }}</p>
+          <p class="next-event-card__count">{{ orden.boletos_generados.length }} {{ orden.boletos_generados.length === 1 ? 'boleto listo' : 'boletos listos' }}</p>
+          <ion-button class="hero-button" routerLink="/mis-boletos">Ver mis boletos</ion-button>
+        </article>
+      } @else {
+        <article class="next-event-card next-event-card--empty">
+          <p class="eyebrow">Sin próximos eventos</p><h2>Aún no tienes boletos</h2>
+          <p>Cuando compres un acceso, aquí aparecerá tu siguiente evento.</p>
+          <ion-button class="hero-button" routerLink="/eventos">Explorar eventos</ion-button>
+        </article>
+      }
+    </section>
+  } @else {
   <section class="home-hero">
     <img src="assets/img/Boletitosbanner.png" alt="Banner de Boletitos" class="home-hero__image">
     <div class="home-hero__overlay"></div>
@@ -118,8 +143,11 @@
                         [alt]="'Portada de ' + evento.titulo"
                         class="event-card__image">
                     } @else {
-                      <div class="event-card__placeholder">
-                        <img src="assets/img/Boletitoslogo.png" alt="Boletitos" class="event-card__placeholder-logo">
+                      <div class="event-card__placeholder event-card__poster">
+                        <span class="event-card__poster-kicker">{{ evento.categoria?.nombre || 'Próximamente' }}</span>
+                        <strong>{{ evento.titulo }}</strong>
+                        <span class="event-card__poster-date">{{ evento.fecha_inicio | date:'dd MMM' }}</span>
+                        <span class="event-card__poster-place">{{ evento.lugar }}</span>
                       </div>
                     }
                   </div>
@@ -175,4 +203,5 @@
       }
     </div>
   </section>
+  }
 </ion-content>

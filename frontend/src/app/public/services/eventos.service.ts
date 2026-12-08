@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, of, throwError } from 'rxjs';
 
 import { ApiService } from '../../core/services/api.service';
+import { CatalogoCacheService } from './catalogo-cache.service';
 
 export interface EventoImagen {
   id: number;
@@ -62,6 +63,12 @@ export interface EventoListado {
   };
 }
 
+export interface ResultadoCatalogo {
+  eventos: EventoListado[];
+  actualizadoEn: string | null;
+  desdeCache: boolean;
+}
+
 interface ApiResponse<T> {
   success: boolean;
   message: string;
@@ -74,6 +81,7 @@ interface ApiResponse<T> {
 })
 export class EventosService {
   private readonly apiService = inject(ApiService);
+  private readonly catalogoCache = inject(CatalogoCacheService);
 
   obtenerEventosDestacados(): Observable<EventoListado[]> {
     return this.apiService
@@ -103,6 +111,25 @@ export class EventosService {
     return this.apiService
       .get<ApiResponse<EventoListado[]>>('eventos')
       .pipe(map((response) => response.data ?? []));
+  }
+
+  obtenerCatalogoPublico(): Observable<ResultadoCatalogo> {
+    const cache = this.catalogoCache.obtener();
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return of({ eventos: cache?.eventos ?? [], actualizadoEn: cache?.actualizadoEn ?? null, desdeCache: true });
+    }
+
+    return this.obtenerEventos().pipe(
+      map((eventos) => {
+        const catalogo = this.catalogoCache.guardar(eventos);
+        return { eventos: catalogo.eventos, actualizadoEn: catalogo.actualizadoEn, desdeCache: false };
+      }),
+      catchError((error) => cache
+        ? of({ eventos: cache.eventos, actualizadoEn: cache.actualizadoEn, desdeCache: true })
+        : throwError(() => error)
+      )
+    );
   }
 
   registrarInteraccion(eventoId: number, tipo: 'vista' | 'click' | 'busqueda' | 'compra'): Observable<unknown> {

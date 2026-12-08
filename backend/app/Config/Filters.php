@@ -110,7 +110,7 @@ class Filters extends BaseFilters
      */
     public array $filters = [
         'cors' => ['before' => ['api', 'api/*']],
-        'auth' => ['before' => ['api/usuarios', 'api/usuarios/*', 'api/admin', 'api/admin/*', 'api/perfil', 'api/perfil/*', 'api/mis-boletos']],
-        'admin' => ['before' => ['api/admin', 'api/admin/*']],
+        'auth' => ['before' => ['api/usuarios', 'api/usuarios/*', 'api/roles', 'api/roles/*', 'api/admin', 'api/admin/*', 'api/perfil', 'api/perfil/*', 'api/mis-boletos']],
+        'admin' => ['before' => ['api/usuarios', 'api/usuarios/*', 'api/roles', 'api/roles/*', 'api/admin', 'api/admin/*']],
     ];
 }

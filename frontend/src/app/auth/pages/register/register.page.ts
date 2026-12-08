@@ -44,6 +44,23 @@ export class RegisterPage {
       && form.password === form.confirmacion
       && !this.submitting();
   });
+  protected readonly emailInvalid = computed(() => {
+    const value = this.form().correo.trim();
+    return value.length > 0 && !/\S+@\S+\.\S+/.test(value);
+  });
+  protected readonly phoneInvalid = computed(() => {
+    const value = this.form().telefono;
+    return value.length > 0 && value.length !== RegisterPage.PHONE_MAX_LENGTH;
+  });
+  protected readonly passwordInvalid = computed(() => {
+    const value = this.form().password;
+    return value.length > 0 && value.length < 8;
+  });
+  protected readonly confirmationInvalid = computed(() => {
+    const value = this.form().confirmacion;
+    return value.length > 0 && value !== this.form().password;
+  });
+  protected readonly requirementsOpen = signal(false);
 
   constructor() {
     const returnUrl = this.activatedRoute.snapshot.queryParamMap.get('returnUrl');
@@ -84,6 +101,10 @@ export class RegisterPage {
     }
 
     this.showPasswordConfirmation.update((value) => !value);
+  }
+
+  protected toggleRequirements(): void {
+    this.requirementsOpen.update((isOpen) => !isOpen);
   }
 
   protected registrarse(): void {

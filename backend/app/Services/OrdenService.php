@@ -64,9 +64,17 @@ class OrdenService
 
     public function obtenerPorFolioYCorreo(string $folio, string $correo): ?array
     {
+        $folio = sanitize_simple_string($folio);
+        $correo = strtolower(sanitize_simple_string($correo));
+
         $orden = $this->ordenModel
-            ->where('folio', sanitize_simple_string($folio))
-            ->where('correo_comprador', sanitize_simple_string($correo))
+            ->select('ordenes.*')
+            ->join('usuarios', 'usuarios.id = ordenes.usuario_id', 'left')
+            ->where('ordenes.folio', $folio)
+            ->groupStart()
+                ->where('LOWER(ordenes.correo_comprador)', $correo)
+                ->orWhere('LOWER(usuarios.correo)', $correo)
+            ->groupEnd()
             ->first();
 
         if ($orden === null) {

@@ -19,6 +19,7 @@
   margin: 0;
 }
 
+
 .eyebrow {
   color: #c9a227;
   font-size: 0.85rem;
@@ -121,6 +122,22 @@
   opacity: 0.86;
   width: 48%;
 }
+
+.event-card__poster {
+  align-items: flex-start;
+  background: linear-gradient(135deg, rgba(8, 8, 8, 0.1), rgba(8, 8, 8, 0.9)), radial-gradient(circle at 92% 12%, #d4ab22 0 8%, transparent 8.5%), linear-gradient(125deg, #4a1d2b, #0e172b 72%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+}
+
+ion-card:nth-child(4n + 2) .event-card__poster { background: linear-gradient(135deg, rgba(8, 8, 8, 0.12), rgba(8, 8, 8, 0.86)), radial-gradient(circle at 88% 16%, #e6b94d 0 8%, transparent 8.5%), linear-gradient(125deg, #17342f, #17203d 72%); }
+ion-card:nth-child(4n + 3) .event-card__poster { background: linear-gradient(135deg, rgba(8, 8, 8, 0.12), rgba(8, 8, 8, 0.86)), radial-gradient(circle at 88% 16%, #e6b94d 0 8%, transparent 8.5%), linear-gradient(125deg, #303253, #15131f 72%); }
+
+.event-card__poster-kicker, .event-card__poster-date, .event-card__poster-place { color: #f4d06f; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.event-card__poster strong { color: #fff7e6; font-size: 1.45rem; line-height: 1.02; margin: 10px 0 auto; max-width: 85%; }
+.event-card__poster-place { color: rgba(255, 247, 230, 0.7); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em; margin-top: 6px; }
 
 .state-box {
   display: grid;

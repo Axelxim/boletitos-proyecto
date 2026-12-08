@@ -1,28 +1,60 @@
 <ion-app>
   @if (showPublicHeader()) {
     <header class="topbar">
-      <a class="brand" routerLink="/">Boletitos</a>
+      <a class="brand" routerLink="/" aria-label="Boletitos, inicio">
+        <span class="brand-mark">B</span>
+        <span class="brand-copy"><strong>Boletitos</strong><small>Tu acceso a experiencias</small></span>
+      </a>
 
       <nav class="nav-links">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
-        <a routerLink="/eventos" routerLinkActive="active">Eventos</a>
-        <a routerLink="/mis-boletos" routerLinkActive="active">Mis boletos</a>
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">Inicio</a>
+        <a routerLink="/eventos" routerLinkActive="active" (click)="closeMobileMenu()">Eventos</a>
+        <a routerLink="/mis-boletos" routerLinkActive="active" (click)="closeMobileMenu()">Mis boletos</a>
 
         @if (isAuthenticated()) {
-          <a routerLink="/perfil" routerLinkActive="active">Mi perfil</a>
+          <a routerLink="/perfil" routerLinkActive="active" (click)="closeMobileMenu()">Mi perfil</a>
 
           @if (isAdmin()) {
-            <a routerLink="/admin/dashboard" routerLinkActive="active">Panel administrativo</a>
+            <a routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeMobileMenu()">Panel administrativo</a>
           }
 
           <span class="user-chip">{{ userLabel() }}</span>
           <button type="button" class="nav-button" (click)="cerrarSesion()">Cerrar sesion</button>
         } @else {
-          <a routerLink="/login" routerLinkActive="active">Entrar</a>
-          <a routerLink="/registro" routerLinkActive="active">Registrarse</a>
+          <a routerLink="/login" routerLinkActive="active" (click)="closeMobileMenu()">Entrar</a>
+          <a class="nav-cta" routerLink="/registro" routerLinkActive="active" (click)="closeMobileMenu()">Crear cuenta</a>
         }
       </nav>
+
+      <button class="mobile-account" type="button" (click)="toggleMobileMenu()" [attr.aria-expanded]="mobileMenuOpen()" aria-label="Abrir menú de cuenta">
+        {{ isAuthenticated() ? 'Cuenta' : 'Menú' }}
+      </button>
+
+      @if (mobileMenuOpen()) {
+        <div class="mobile-menu">
+          @if (isAuthenticated()) {
+            <p>{{ userLabel() }}</p>
+            <a routerLink="/perfil" (click)="closeMobileMenu()">Mi perfil</a>
+            @if (isAdmin()) { <a routerLink="/admin/dashboard" (click)="closeMobileMenu()">Panel administrativo</a> }
+            <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+          } @else {
+            <a routerLink="/login" (click)="closeMobileMenu()">Iniciar sesión</a>
+            <a routerLink="/registro" (click)="closeMobileMenu()">Crear cuenta</a>
+          }
+        </div>
+      }
     </header>
+
+    <nav class="mobile-bottom-nav" aria-label="Navegación principal">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>⌂</span>Inicio</a>
+      <a routerLink="/eventos" routerLinkActive="active"><span>◉</span>Eventos</a>
+      <a routerLink="/mis-boletos" routerLinkActive="active"><span>▣</span>Boletos</a>
+      @if (isAuthenticated()) {
+        <a routerLink="/perfil" routerLinkActive="active"><span>●</span>Perfil</a>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active"><span>●</span>Entrar</a>
+      }
+    </nav>
   }
 
   <ion-router-outlet></ion-router-outlet>

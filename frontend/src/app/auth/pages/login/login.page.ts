@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonSpinner, IonText } from '@ionic/angular/standalone';
@@ -14,11 +14,14 @@ import { CheckoutService } from '../../../public/services/checkout.service';
   styleUrls: ['./login.page.scss'],
   imports: [FormsModule, RouterLink, IonButton, IonContent, IonSpinner, IonText],
 })
-export class LoginPage {
+export class LoginPage implements AfterViewInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly checkoutService = inject(CheckoutService);
+
+  @ViewChild('correoInput') private correoInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('passwordInput') private passwordInput?: ElementRef<HTMLInputElement>;
 
   protected readonly submitting = signal(false);
   protected readonly showPassword = signal(false);
@@ -32,6 +35,14 @@ export class LoginPage {
   protected readonly canSubmit = computed(() => {
     const form = this.form();
     return /\S+@\S+\.\S+/.test(form.correo.trim()) && form.password.trim().length >= 8 && !this.submitting();
+  });
+  protected readonly emailInvalid = computed(() => {
+    const correo = this.form().correo.trim();
+    return correo.length > 0 && !/\S+@\S+\.\S+/.test(correo);
+  });
+  protected readonly passwordInvalid = computed(() => {
+    const password = this.form().password;
+    return password.length > 0 && password.length < 8;
   });
 
   constructor() {
@@ -52,6 +63,13 @@ export class LoginPage {
     }
   }
 
+  ngAfterViewInit(): void {
+    // Algunos gestores de contraseñas rellenan los inputs sin emitir `input`.
+    // Sincronizamos después del render y una vez más tras el autofill diferido.
+    queueMicrotask(() => this.syncAutofilledFields());
+    setTimeout(() => this.syncAutofilledFields(), 300);
+  }
+
   protected updateField(field: 'correo' | 'password', event: Event): void {
     const input = event.target as HTMLInputElement | null;
     const value = input?.value ?? '';
@@ -60,6 +78,17 @@ export class LoginPage {
       ...this.form(),
       [field]: value,
     });
+  }
+
+  protected syncAutofilledFields(): void {
+    const correo = this.correoInput?.nativeElement.value ?? this.form().correo;
+    const password = this.passwordInput?.nativeElement.value ?? this.form().password;
+
+    if (correo === this.form().correo && password === this.form().password) {
+      return;
+    }
+
+    this.form.set({ correo, password });
   }
 
   protected togglePasswordVisibility(): void {
@@ -91,8 +120,7 @@ export class LoginPage {
         return;
       }
 
-      this.authService.setToken(result.token.value);
-      this.authService.setUser(result.usuario);
+      this.authService.setSession(result.token.value, result.usuario);
       this.submitting.set(false);
 
       const returnUrl = this.activatedRoute.snapshot.queryParamMap.get('returnUrl');
@@ -102,7 +130,7 @@ export class LoginPage {
   }
 
   private async redirectByRole(redirectUrl: string | null): Promise<void> {
-    const returnUrl = redirectUrl || this.checkoutService.getReturnUrl();
+    const returnUrl = this.getSafeReturnUrl(redirectUrl || this.checkoutService.getReturnUrl());
 
     if (this.authService.isAdmin()) {
       this.checkoutService.clearReturnUrl();
@@ -111,7 +139,7 @@ export class LoginPage {
     }
 
     if (this.authService.isUsuario()) {
-      if (returnUrl) {
+      if (returnUrl && !returnUrl.startsWith('/admin')) {
         this.checkoutService.clearReturnUrl();
         await this.router.navigateByUrl(returnUrl);
         return;
@@ -123,6 +151,10 @@ export class LoginPage {
 
     this.infoMessage.set('Tu sesion fue iniciada, pero tu cuenta no tiene un rol reconocido.');
     await this.router.navigateByUrl('/eventos');
+  }
+
+  private getSafeReturnUrl(url: string | null): string | null {
+    return url && url.startsWith('/') && !url.startsWith('//') ? url : null;
   }
 
   private resolveError(error: unknown): string {

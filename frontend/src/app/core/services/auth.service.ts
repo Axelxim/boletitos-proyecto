@@ -90,10 +90,18 @@ export class AuthService {
   private readonly userSignal = signal<AuthUser | null>(this.readStoredUser());
 
   readonly usuario = computed(() => this.userSignal());
-  readonly autenticado = computed(() => !!this.tokenSignal());
+  readonly autenticado = computed(() => this.hasValidSession());
+
+  constructor() {
+    // Evita que una pestaña restaurada con datos incompletos o un token vencido
+    // quede atrapada intentando abrir rutas protegidas.
+    if (!this.hasValidSession()) {
+      this.clearSession();
+    }
+  }
 
   getToken(): string | null {
-    return this.tokenSignal();
+    return this.hasValidSession() ? this.tokenSignal() : null;
   }
 
   setToken(token: string): void {
@@ -116,6 +124,13 @@ export class AuthService {
 
   setUser(user: AuthUser): void {
     localStorage.setItem(this.userStorageKey, JSON.stringify(user));
+    this.userSignal.set(user);
+  }
+
+  setSession(token: string, user: AuthUser): void {
+    localStorage.setItem(this.tokenStorageKey, token);
+    localStorage.setItem(this.userStorageKey, JSON.stringify(user));
+    this.tokenSignal.set(token);
     this.userSignal.set(user);
   }
 
@@ -153,6 +168,18 @@ export class AuthService {
       .pipe(map(() => void 0));
   }
 
+  requestPasswordRecovery(correo: string): Observable<void> {
+    return this.apiService
+      .post<ApiResponse<unknown>>('auth/recuperar-password', { correo })
+      .pipe(map(() => void 0));
+  }
+
+  resetPassword(token: string, password: string, password_confirmacion: string): Observable<void> {
+    return this.apiService
+      .post<ApiResponse<unknown>>('auth/restablecer-password', { token, password, password_confirmacion })
+      .pipe(map(() => void 0));
+  }
+
   getPerfil(): Observable<AuthUser> {
     return this.apiService
       .get<ApiResponse<AuthUser>>('perfil')
@@ -180,15 +207,29 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    return this.getToken() !== null;
+    const valid = this.hasValidSession();
+
+    if (!valid && (this.tokenSignal() !== null || this.userSignal() !== null)) {
+      this.clearSession();
+    }
+
+    return valid;
   }
 
   isAdmin(): boolean {
+    if (!this.isAuthenticated()) {
+      return false;
+    }
+
     const roleName = this.getUser()?.rol?.nombre?.toLowerCase?.() ?? '';
     return roleName === 'admin';
   }
 
   isUsuario(): boolean {
+    if (!this.isAuthenticated()) {
+      return false;
+    }
+
     const roleName = this.getUser()?.rol?.nombre?.toLowerCase?.() ?? '';
     return roleName === 'usuario';
   }
@@ -199,25 +240,7 @@ export class AuthService {
 
   getTokenPayload(): TokenPayload | null {
     const token = this.getToken();
-
-    if (!token) {
-      return null;
-    }
-
-    const [encodedPayload] = token.split('.');
-
-    if (!encodedPayload) {
-      return null;
-    }
-
-    try {
-      const normalized = encodedPayload.replace(/-/g, '+').replace(/_/g, '/');
-      const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
-
-      return JSON.parse(atob(padded)) as TokenPayload;
-    } catch {
-      return null;
-    }
+    return token ? this.parseTokenPayload(token) : null;
   }
 
   private readStoredUser(): AuthUser | null {
@@ -229,6 +252,40 @@ export class AuthService {
 
     try {
       return JSON.parse(raw) as AuthUser;
+    } catch {
+      return null;
+    }
+  }
+
+  private hasValidSession(): boolean {
+    const token = this.tokenSignal();
+    const user = this.userSignal();
+
+    if (!token || !user) {
+      return false;
+    }
+
+    const payload = this.parseTokenPayload(token);
+
+    if (!payload?.user_id || !payload.expires_at) {
+      return false;
+    }
+
+    const expiresAt = new Date(payload.expires_at.replace(' ', 'T')).getTime();
+    return Number.isFinite(expiresAt) && expiresAt > Date.now();
+  }
+
+  private parseTokenPayload(token: string): TokenPayload | null {
+    const [encodedPayload] = token.split('.');
+
+    if (!encodedPayload) {
+      return null;
+    }
+
+    try {
+      const normalized = encodedPayload.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+      return JSON.parse(atob(padded)) as TokenPayload;
     } catch {
       return null;
     }

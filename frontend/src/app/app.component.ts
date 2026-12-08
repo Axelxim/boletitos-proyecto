@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -28,6 +28,7 @@ export class AppComponent {
   protected readonly usuario = this.authService.usuario;
   protected readonly isAuthenticated = this.authService.autenticado;
   protected readonly isAdmin = computed(() => this.authService.isAdmin());
+  protected readonly mobileMenuOpen = signal(false);
   protected readonly userLabel = computed(() => {
     const usuario = this.usuario();
 
@@ -39,7 +40,16 @@ export class AppComponent {
   });
 
   protected cerrarSesion(): void {
+    this.mobileMenuOpen.set(false);
     this.authService.logout();
-    void this.router.navigate(['/login']);
+    void this.router.navigate(['/home']);
+  }
+
+  protected toggleMobileMenu(): void {
+    this.mobileMenuOpen.update((isOpen) => !isOpen);
+  }
+
+  protected closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
   }
 }

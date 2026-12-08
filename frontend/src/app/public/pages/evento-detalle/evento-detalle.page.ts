@@ -38,6 +38,7 @@ export class EventoDetallePage implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly stockMessage = signal<string | null>(null);
   protected readonly evento = signal<EventoListado | null>(null);
   protected readonly imagenes = signal<EventoImagen[]>([]);
   protected readonly tiposBoletos = signal<TipoBoletoDisponible[]>([]);
@@ -90,6 +91,8 @@ export class EventoDetallePage implements OnInit {
     const value = Number(input?.value ?? 0);
     const normalized = Number.isFinite(value) ? Math.max(0, Math.min(maximo, Math.floor(value))) : 0;
 
+    this.stockMessage.set(value > maximo ? `Solo quedan ${maximo} boletos disponibles para este tipo.` : null);
+
     this.cantidades.set({
       ...this.cantidades(),
       [tipoId]: normalized,
@@ -98,7 +101,15 @@ export class EventoDetallePage implements OnInit {
 
   protected cambiarCantidad(tipoId: number, delta: number, maximo: number): void {
     const actual = this.cantidades()[tipoId] ?? 0;
-    const siguiente = Math.max(0, Math.min(maximo, actual + delta));
+    const requested = actual + delta;
+
+    if (requested > maximo) {
+      this.stockMessage.set(`Solo quedan ${maximo} boletos disponibles para este tipo.`);
+      return;
+    }
+
+    const siguiente = Math.max(0, requested);
+    this.stockMessage.set(null);
 
     this.cantidades.set({
       ...this.cantidades(),
@@ -107,10 +118,7 @@ export class EventoDetallePage implements OnInit {
   }
 
   protected maximoSeleccionable(tipo: TipoBoletoDisponible): number {
-    const disponible = Math.max(0, Number(tipo.cantidad_disponible ?? 0));
-    const maxPorCompra = Number(tipo.max_por_compra ?? disponible ?? 0);
-
-    return Math.max(0, Math.min(disponible, maxPorCompra || disponible));
+    return Math.max(0, Number(tipo.cantidad_disponible ?? 0));
   }
 
   protected continuarCompra(): void {

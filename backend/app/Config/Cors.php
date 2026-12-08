@@ -39,6 +39,7 @@ class Cors extends BaseConfig
             'http://localhost:8101',
             'http://localhost:4200',
             'https://mediumblue-worm-371886.hostingersite.com',
+            'https://loyal-blue-coyote-63.hostingersite.com',
         ],
 
         /**

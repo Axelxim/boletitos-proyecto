@@ -20,6 +20,11 @@
   min-height: calc(100vh - 64px);
 }
 
+.auth-shell--single {
+  grid-template-columns: minmax(0, 520px);
+  justify-content: center;
+}
+
 .eyebrow {
   color: #c9a227;
   font-size: 0.82rem;
@@ -61,6 +66,18 @@
 
 .auth-links--actions {
   margin-top: 14px;
+}
+
+.auth-links--account {
+  align-items: center;
+  color: rgba(255, 247, 230, 0.62);
+  font-size: 0.9rem;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.auth-links--account .back-link {
+  font-weight: 600;
 }
 
 .action-link[disabled] {
@@ -107,6 +124,16 @@
 
 .password-field {
   position: relative;
+}
+
+.field input.input-invalid {
+  border-color: #e45c5c;
+  box-shadow: 0 0 0 3px rgba(228, 92, 92, 0.12);
+}
+
+.field-error {
+  color: #ff9b9b;
+  font-size: 0.82rem;
 }
 
 .password-field input {

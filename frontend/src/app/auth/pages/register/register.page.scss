@@ -68,6 +68,18 @@
   margin-top: 18px;
 }
 
+.auth-links--account {
+  align-items: center;
+  color: rgba(255, 247, 230, 0.62);
+  font-size: 0.9rem;
+  gap: 8px;
+  justify-content: center;
+}
+
+.auth-links--account .back-link {
+  font-weight: 600;
+}
+
 .action-link[disabled] {
   cursor: not-allowed;
   opacity: 0.6;
@@ -116,6 +128,39 @@
 
 .password-field {
   position: relative;
+}
+
+.field input.input-invalid {
+  border-color: #e45c5c;
+  box-shadow: 0 0 0 3px rgba(228, 92, 92, 0.12);
+}
+
+.field-error {
+  color: #ff9b9b;
+  font-size: 0.82rem;
+}
+
+.requirements-button {
+  background: rgba(201, 162, 39, 0.14);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 50%;
+  color: #f4d06f;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0;
+  width: 20px;
+}
+
+.requirements-help {
+  background: rgba(201, 162, 39, 0.08);
+  border-left: 2px solid #c9a227;
+  color: rgba(255, 247, 230, 0.82);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  padding: 8px 10px;
 }
 
 .password-field input {

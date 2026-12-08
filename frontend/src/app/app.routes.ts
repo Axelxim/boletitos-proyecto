@@ -17,6 +17,14 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/pages/register/register.page').then((m) => m.RegisterPage),
   },
   {
+    path: 'recuperar-password',
+    loadComponent: () => import('./auth/pages/password-recovery/password-recovery.page').then((m) => m.PasswordRecoveryPage),
+  },
+  {
+    path: 'restablecer-password',
+    loadComponent: () => import('./auth/pages/password-reset/password-reset.page').then((m) => m.PasswordResetPage),
+  },
+  {
     path: 'verificar-correo',
     loadComponent: () => import('./auth/pages/verify-email/verify-email.page').then((m) => m.VerifyEmailPage),
   },

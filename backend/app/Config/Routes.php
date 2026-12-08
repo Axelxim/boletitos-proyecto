@@ -47,6 +47,8 @@ $routes->group('api', static function (RouteCollection $routes): void {
     $routes->options('auth/login', 'Api\OptionsController::index');
     $routes->options('auth/verificar-correo', 'Api\OptionsController::index');
     $routes->options('auth/reenviar-verificacion', 'Api\OptionsController::index');
+    $routes->options('auth/recuperar-password', 'Api\OptionsController::index');
+    $routes->options('auth/restablecer-password', 'Api\OptionsController::index');
     $routes->options('perfil', 'Api\OptionsController::index');
     $routes->options('perfil/password', 'Api\OptionsController::index');
     $routes->options('ping', 'Api\PingController::index');
@@ -95,6 +97,8 @@ $routes->group('api', static function (RouteCollection $routes): void {
     $routes->post('auth/login', 'Api\AuthController::login');
     $routes->get('auth/verificar-correo', 'Api\AuthController::verificarCorreo');
     $routes->post('auth/reenviar-verificacion', 'Api\AuthController::reenviarVerificacion');
+    $routes->post('auth/recuperar-password', 'Api\AuthController::solicitarRecuperacionPassword');
+    $routes->post('auth/restablecer-password', 'Api\AuthController::restablecerPassword');
     $routes->get('perfil', 'Api\PerfilController::show');
     $routes->put('perfil', 'Api\PerfilController::update');
     $routes->put('perfil/password', 'Api\PerfilController::updatePassword');
