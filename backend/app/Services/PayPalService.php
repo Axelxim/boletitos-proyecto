@@ -186,7 +186,11 @@ class PayPalService
         } else {
             $caInfo = $this->obtenerCaInfo();
 
-            if ($caInfo !== '') {
+            // En desarrollo puede configurarse una ruta de certificados propia.
+            // En producción (Hostinger) esa ruta local de Windows no existe; al
+            // omitirla cURL conserva la verificación SSL con el almacén de CA
+            // del sistema, en vez de fallar al crear el token OAuth.
+            if ($caInfo !== '' && is_readable($caInfo)) {
                 $options[CURLOPT_CAINFO] = $caInfo;
             }
         }
