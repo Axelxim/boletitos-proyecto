@@ -29,7 +29,7 @@ export class PerfilPage {
     telefono: '',
     estado: '',
     correo_verificado_at: null as string | null,
-    created_at: '',
+    created_at: null as string | null,
     rol: '',
   });
   protected readonly passwordForm = signal({
@@ -144,10 +144,16 @@ export class PerfilPage {
       correo: perfil.correo || '',
       telefono: perfil.telefono || '',
       estado: perfil.estado || '',
-      correo_verificado_at: perfil.correo_verificado_at || null,
-      created_at: perfil.created_at || '',
+      correo_verificado_at: this.normalizeApiDate(perfil.correo_verificado_at),
+      created_at: this.normalizeApiDate(perfil.created_at),
       rol: perfil.rol?.nombre || '',
     });
+  }
+
+  private normalizeApiDate(value: string | null | undefined): string | null {
+    const normalized = value?.trim().replace(' ', 'T') || '';
+
+    return normalized && Number.isFinite(Date.parse(normalized)) ? normalized : null;
   }
 
   private resolveError(error: unknown): string {
